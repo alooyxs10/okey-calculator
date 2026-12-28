@@ -245,5 +245,15 @@ function newGame(){S.entries[S.mode]=S.entries[S.mode].map(()=>[]);closeSheet();
 render();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
+<script>
+/* Invisible visitor counter: counts each device once per day, shows nothing. */
+try{
+  var _d=new Date().toISOString().slice(0,10);
+  if(localStorage.getItem("okey-counted")!==_d){
+    localStorage.setItem("okey-counted",_d);
+    fetch("https://countapi.mileshilliard.com/api/v1/hit/alooyxs_okey_vbmaorucxo_visits",{mode:"no-cors",keepalive:true}).catch(function(){});
+  }
+}catch(e){}
+</script>
 </body>
 </html>
