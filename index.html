@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>حاسبة الأوكي</title>
+<meta name="theme-color" content="#2b2b2b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="حاسبة الأوكي">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#2b2b2b;color:#fff;font-family:-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;min-height:100%}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit}
+#app{max-width:560px;margin:0 auto;padding:14px 14px 40px;min-height:100dvh}
+.top{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.leave{background:none;border:0;color:#ff2d20;font-size:20px;font-weight:700;padding:6px 2px}
+h1.title{text-align:center;font-size:30px;font-weight:600;margin:18px 0 22px}
+.leader{text-align:center;color:#ffd60a;font-size:17px;min-height:24px;margin:-8px 0 14px;font-weight:700}
+.cols{display:grid;gap:12px}
+.cols.team{grid-template-columns:1fr 1fr}
+.cols.solo{grid-template-columns:repeat(4,1fr);gap:8px}
+.col{min-width:0;text-align:center}
+.name{width:100%;background:#171717;border:0;border-radius:18px;color:#fff;text-align:center;font-size:19px;padding:13px 4px;outline:none}
+.solo .name{font-size:15px;border-radius:14px;padding:11px 2px}
+.name::placeholder{color:#8e8e93}
+.total{font-size:22px;margin:20px 0 18px;white-space:nowrap}
+.solo .total{font-size:20px}
+.act{width:100%;background:#333;border:2px solid #111;border-radius:16px;color:#fff;font-size:20px;padding:12px 2px;margin-bottom:10px}
+.solo .act{font-size:15px;border-radius:13px;padding:11px 1px}
+.act:active{background:#454545}
+.divider{border-top:1px solid #d8d8d8;margin:16px 0 10px}
+.log{font-size:19px;line-height:1.9;direction:ltr}
+.solo .log{font-size:16px}
+.log .neg{color:#ff453a}
+.log .pos{color:#fff}
+.center-opt{text-align:center;margin:6px 0 2px}
+.center-opt .lbl{font-size:17px;margin-bottom:6px}
+.listbtn{background:#e8ecf1;border:0;border-radius:8px;width:58px;height:46px;font-size:26px;color:#333;line-height:1}
+.solo-head{display:flex;align-items:center;justify-content:center;position:relative}
+.solo-head .listbtn{position:absolute;inset-inline-end:0;width:52px;height:42px}
+/* home */
+.home{text-align:center;padding-top:12dvh}
+.home .tile{width:104px;height:132px;margin:0 auto 22px;background:#f5efe0;border-radius:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.home .tile i{width:58px;height:58px;border:9px solid #d7263d;border-radius:50%;display:block;position:relative}
+.home .tile i:after{content:"";position:absolute;inset:15px;background:#222;border-radius:50%}
+.home h1{font-size:36px;margin:0 0 8px}
+.home p{color:#c7c7cc;margin:0 0 34px;font-size:17px}
+.modebtn{display:block;width:100%;background:#171717;border:2px solid #111;color:#fff;border-radius:18px;font-size:23px;padding:20px;margin-bottom:14px}
+.modebtn small{display:block;color:#aeaeb2;font-size:15px;margin-top:5px}
+.modebtn:active{background:#3a3a3c}
+.continue{background:#0a84ff;border-color:#0a84ff}
+/* sheets */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:20}
+.overlay.open{display:block}
+.sheet{position:fixed;inset-inline:0;bottom:0;background:#fff;color:#111;border-radius:22px 22px 0 0;padding:18px 18px calc(20px + env(safe-area-inset-bottom));z-index:21;display:none;max-width:560px;margin:0 auto;max-height:88dvh;overflow:auto}
+.sheet.open{display:block}
+.sheet h2{text-align:center;margin:2px 0 4px;font-size:24px}
+.sheet .sub{text-align:center;color:#555;margin:0 0 18px}
+.x{position:absolute;top:12px;inset-inline-start:16px;background:none;border:0;font-size:30px;color:#111}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 8px;text-align:center}
+.opt{background:none;border:0;color:#111;font-size:16px;padding:0}
+.opt .ic{width:72px;height:72px;border-radius:50%;background:#f0f0f2;display:flex;align-items:center;justify-content:center;font-size:34px;margin:0 auto 8px}
+.opt:active .ic{background:#e0e0e5}
+.opt:disabled{opacity:.35}
+/* keypad */
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.pad button{background:#f0f0f2;border:0;border-radius:14px;font-size:27px;padding:15px 0;color:#111}
+.pad button:active{background:#dcdce0}
+.pad .ok{background:#0a84ff;color:#fff;font-weight:700}
+.pad .ok:disabled{opacity:.4}
+.amount{text-align:center;font-size:44px;font-weight:700;direction:ltr;min-height:56px}
+.stars{text-align:center;font-size:42px;letter-spacing:6px}
+.stars button{background:none;border:0;font-size:42px;color:#c7c7cc;padding:2px}
+.stars button.on{color:#ffcc00}
+.modal-text{font-size:17px;line-height:1.9}
+.bigbtn{display:block;width:100%;border:0;border-radius:14px;font-size:19px;padding:15px;margin-top:12px;background:#f0f0f2;color:#111}
+.bigbtn.danger{background:#ff3b30;color:#fff;font-weight:700}
+.toast{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));inset-inline:0;text-align:center;z-index:30;display:none}
+.toast span{background:#111;color:#fff;padding:11px 20px;border-radius:999px;font-size:16px;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="overlay" id="overlay"></div>
+<div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"><span></span></div>
+<script>
+"use strict";
+const KEY="okey-calculator-v1";
+const def=()=>({screen:"home",mode:"team",method:"minus",
+ names:{team:["لنا","لهم"],solo:["لاعب 1","لاعب 2","لاعب 3","لاعب 4"]},
+ entries:{team:[[],[]],solo:[[],[],[],[]]}});
+let S;
+try{S=Object.assign(def(),JSON.parse(localStorage.getItem(KEY)||"{}"));}catch(e){S=def();}
+if(!S.names||!S.entries)S=def();
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cols=()=>S.mode==="team"?2:4;
+const totals=()=>S.entries[S.mode].map(a=>a.reduce((x,y)=>x+y,0));
+const round=()=>Math.min(...S.entries[S.mode].map(a=>a.length))+1;
+const hasGame=()=>S.entries.team.some(a=>a.length)||S.entries.solo.some(a=>a.length);
+function leaderText(){
+ const t=totals(); if(!S.entries[S.mode].some(a=>a.length))return "";
+ const best=S.method==="minus"?Math.min(...t):Math.max(...t);
+ const names=S.names[S.mode].filter((n,i)=>t[i]===best);
+ if(names.length>1)return "تعادل بين "+names.join(" و");
+ return "المتقدم: "+names[0];
+}
+function render(){
+ save();
+ const app=$("#app");
+ if(S.screen==="home"){
+  app.innerHTML=`<div class="home"><div class="tile"><i></i></div>
+   <h1>حاسبة الأوكي</h1><p>اختر طريقة اللعب</p>
+   ${hasGame()?`<button class="modebtn continue" onclick="go('game')">متابعة اللعبة<small>${S.mode==="team"?"فريق: لنا / لهم":"فردي: 4 لاعبين"} — الجولة رقم : ${round()}</small></button>`:""}
+   <button class="modebtn" onclick="start('team')">فريق<small>لنا / لهم</small></button>
+   <button class="modebtn" onclick="start('solo')">فردي<small>4 لاعبين</small></button></div>`;
+  return;
+ }
+ const t=totals(),n=cols();
+ const colHtml=i=>`<div class="col">
+   <input class="name" value="${esc(S.names[S.mode][i])}" placeholder="${S.mode==="team"?(i?"لهم":"لنا"):"لاعب "+(i+1)}"
+     onchange="rename(${i},this.value)" aria-label="الاسم">
+   <div class="total">${S.mode==="team"?esc(S.names[S.mode][i])+" : ":""}${t[i]}</div>
+   <button class="act" onclick="openPad(${i},-1)">ماينص ⊖</button>
+   <button class="act" onclick="openPad(${i},1)">موجب ⊕</button>
+   <div class="divider"></div>
+   <div class="log">${S.entries[S.mode][i].map(v=>`<div class="${v<0?"neg":"pos"}">${v>0?"+"+v:v}</div>`).join("")}</div>
+  </div>`;
+ if(S.mode==="team"){
+  app.innerHTML=`<div class="top"><span></span><button class="leave" onclick="go('home')">مغادرة</button></div>
+   <h1 class="title">الجولة رقم : ${round()}</h1>
+   <div class="leader">${esc(leaderText())}</div>
+   <div class="cols team">${colHtml(0)}${colHtml(1)}</div>`;
+  // place options in middle row visually below buttons area
+  const mid=document.createElement("div");
+  mid.className="center-opt";
+  mid.innerHTML=`<div class="lbl">خيارات اخرى</div><button class="listbtn" onclick="openOptions()" aria-label="خيارات اخرى">☰</button>`;
+  app.querySelector(".cols").insertBefore(mid,app.querySelectorAll(".col")[1]);
+  mid.style.alignSelf="center";
+  app.querySelector(".cols").style.gridTemplateColumns="1fr auto 1fr";
+ }else{
+  app.innerHTML=`<div class="top"><span></span><button class="leave" onclick="go('home')">مغادرة</button></div>
+   <div class="solo-head"><h1 class="title">الجولة رقم : ${round()}</h1>
+   <button class="listbtn" onclick="openOptions()" aria-label="خيارات اخرى">☰</button></div>
+   <div class="leader">${esc(leaderText())}</div>
+   <div class="cols solo">${[0,1,2,3].map(colHtml).join("")}</div>`;
+ }
+}
+function go(s){S.screen=s;render();}
+function start(m){S.mode=m;S.screen="game";render();}
+function rename(i,v){S.names[S.mode][i]=v.trim()||S.names[S.mode][i];render();}
+function toast(msg){const t=$("#toast");t.querySelector("span").textContent=msg;t.style.display="block";setTimeout(()=>t.style.display="none",1800);}
+/* sheet helpers */
+function openSheet(html){$("#sheet").innerHTML=html;$("#sheet").classList.add("open");$("#overlay").classList.add("open");}
+function closeSheet(){$("#sheet").classList.remove("open");$("#overlay").classList.remove("open");}
+$("#overlay").onclick=closeSheet;
+/* keypad */
+let pad={i:0,sign:-1,val:""};
+function openPad(i,sign){pad={i,sign,val:""};drawPad();}
+function drawPad(){
+ const name=S.names[S.mode][pad.i];
+ openSheet(`<button class="x" onclick="closeSheet()">✕</button>
+  <h2>${pad.sign<0?"ماينص":"موجب"} — ${esc(name)}</h2>
+  <p class="sub">ادخل العدد</p>
+  <div class="amount">${pad.val?(pad.sign<0?"-":"+")+pad.val:"0"}</div>
+  <div class="pad">${[1,2,3,4,5,6,7,8,9].map(d=>`<button onclick="key('${d}')">${d}</button>`).join("")}
+   <button onclick="key('c')">مسح</button><button onclick="key('0')">0</button>
+   <button onclick="key('b')">⌫</button>
+   <button class="ok" style="grid-column:1/-1" ${pad.val&&+pad.val>0?"":"disabled"} onclick="confirmPad()">تأكيد</button></div>`);
+}
+function key(k){
+ if(k==="c")pad.val="";else if(k==="b")pad.val=pad.val.slice(0,-1);
+ else if(pad.val.length<6)pad.val=(pad.val==="0"?"":pad.val)+k;
+ drawPad();
+}
+function confirmPad(){
+ const v=pad.sign*parseInt(pad.val,10);
+ if(!v)return;
+ S.entries[S.mode][pad.i].push(v);
+ closeSheet();render();
+}
+/* options */
+function openOptions(){
+ const undoBtns=S.names[S.mode].map((n,i)=>
+  `<button class="opt" ${S.entries[S.mode][i].length?"":"disabled"} onclick="undo(${i})">
+    <span class="ic" style="color:#d7263d">↩</span>تراجع ${esc(n)}</button>`).join("");
+ openSheet(`<button class="x" onclick="closeSheet()">✕</button>
+  <h2>خيارات اخرى</h2><p class="sub">يمكنك التراجع عن العدد المضاف</p>
+  <div class="grid">${undoBtns}
+   <button class="opt" onclick="howMethod()"><span class="ic" style="color:#0a84ff">ⓘ</span>طريقة الحساب في اللعبة</button>
+   <button class="opt" onclick="rate()"><span class="ic">⭐</span>التقييم 😍</button>
+   <button class="opt" onclick="toggleMethod()"><span class="ic">⊕</span>تحويل طريقة الحساب الى ${S.method==="minus"?"+":"-"}</button>
+   <button class="opt" onclick="confirmNew()"><span class="ic">🗓</span>لعبة جديدة</button>
+  </div>`);
+}
+function undo(i){S.entries[S.mode][i].pop();closeSheet();render();toast("تم التراجع");}
+function toggleMethod(){S.method=S.method==="minus"?"plus":"minus";closeSheet();render();
+ toast(S.method==="plus"?"طريقة الحساب: + الأعلى يتقدم":"طريقة الحساب: - الأقل يتقدم");}
+function howMethod(){
+ openSheet(`<button class="x" onclick="openOptions()">✕</button>
+  <h2>طريقة الحساب في اللعبة</h2><div class="modal-text">
+  <p><b>طريقة الحساب (-):</b> نقاط الخسارة تنقص من مجموعك بماينص، وصاحب <b>أقل مجموع</b> هو المتقدم.</p>
+  <p><b>طريقة الحساب (+):</b> النقاط تضاف بموجب، وصاحب <b>أعلى مجموع</b> هو المتقدم.</p>
+  <p>تقدر تبدّل بين الطريقتين من «خيارات اخرى» بدون ما تتغير الأرقام المسجلة، وإذا تساوى الأفضل يظهر «تعادل».</p></div>
+  <button class="bigbtn" onclick="openOptions()">رجوع</button>`);
+}
+function rate(){
+ openSheet(`<button class="x" onclick="openOptions()">✕</button>
+  <h2>التقييم 😍</h2><p class="sub">كم تعطي الحاسبة؟</p>
+  <div class="stars">${[1,2,3,4,5].map(n=>`<button id="st${n}" onclick="setRate(${n})">★</button>`).join("")}</div>
+  <p class="sub" id="rateMsg"></p>`);
+}
+function setRate(n){for(let i=1;i<=5;i++)$("#st"+i).classList.toggle("on",i<=n);
+ $("#rateMsg").textContent="شكراً لك! تقييمك "+n+" من 5 😍";}
+function confirmNew(){
+ openSheet(`<button class="x" onclick="openOptions()">✕</button>
+  <h2>لعبة جديدة</h2><p class="sub">بيتصفر الحساب والسجل وترجع الجولة للأولى. متأكد؟</p>
+  <button class="bigbtn danger" onclick="newGame()">نعم، لعبة جديدة</button>
+  <button class="bigbtn" onclick="openOptions()">إلغاء</button>`);
+}
+function newGame(){S.entries[S.mode]=S.entries[S.mode].map(()=>[]);closeSheet();render();toast("بدأت لعبة جديدة");}
+render();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
